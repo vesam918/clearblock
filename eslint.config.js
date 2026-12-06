@@ -30,7 +30,9 @@ export default [
         getComputedStyle: "readonly",
         innerWidth: "readonly",
         innerHeight: "readonly",
-        addEventListener: "readonly"
+        addEventListener: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly"
       },
     },
     rules: {

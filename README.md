@@ -44,7 +44,11 @@ The fallback rests while protection is paused and on sites you've allowed.
 
 ### 3. Cleaner YouTube
 
-On YouTube, ClearBlock applies its network filters and also removes ad blocks that YouTube draws on the page: feed ads, promoted videos, banner promotions, overlay ads and sidebar ads. It doesn't modify the YouTube player, download videos or unlock paid features.
+- **Page ads removed.** Feed ads, promoted videos, search ads, banner promotions and the ad panel beside the video are removed from the page.
+- **Video ads skipped for you.** When YouTube makes an ad skippable, ClearBlock presses YouTube's own **Skip** button immediately, for every ad in a break. The Skip button and the ad countdown stay visible, so you can also skip yourself.
+- **Overlay banners hidden.** Text and banner ads that YouTube lays over the video are hidden.
+
+ClearBlock doesn't modify the YouTube player, fast-forward ads, download videos or unlock paid features. Ads that YouTube makes unskippable still play to the end.
 
 ### 4. Per-site control
 
@@ -74,7 +78,7 @@ ClearBlock needs **Google Chrome 120 or later**. It is built for Chrome; other C
 
 ### Install from a release (recommended)
 
-1. Go to the [latest release](https://github.com/vesam918/clearblock/releases/latest) and download **`clearblock-chrome-v1.3.1.zip`**. If the release has only **Source code (zip)**, download that instead and use the `src` folder inside it in step 6.
+1. Go to the [latest release](https://github.com/vesam918/clearblock/releases/latest) and download the **`clearblock-chrome-v…zip`** file. If the release has only **Source code (zip)**, download that instead and use the `src` folder inside it in step 6.
 2. Unzip it into a folder you'll keep, for example `Documents/ClearBlock`. Chrome loads the extension from this folder, so don't delete it.
 3. Open **`chrome://extensions`** in Chrome.
 4. Turn on **Developer mode** (top right).
@@ -196,7 +200,7 @@ Read the full [privacy policy](PRIVACY.md).
 
 ## Known limitations
 
-- **YouTube video ads.** YouTube sometimes serves ads from the same servers as the videos themselves. No Manifest V3 extension can guarantee that every in-video ad is removed without breaking playback.
+- **YouTube video ads.** YouTube serves many video ads from the same servers as the videos themselves, so they can't be blocked without breaking playback. ClearBlock skips them as soon as YouTube allows; ads YouTube marks as unskippable still play.
 - **Hidden consent walls.** When a banner offers no way to refuse and ClearBlock hides it, some sites keep parts of the page unavailable until you make a choice yourself.
 - **Script stand-ins.** About 1,000 rules are meant to replace an ad script with a harmless stand-in. These stand-ins aren't packaged yet, so those scripts are blocked outright instead, which can affect a few video players or pages that expect the script to exist. Allowing the site fixes it.
 
@@ -229,7 +233,7 @@ To try your changes, run `npm run build` and load the `dist/` folder with **Load
 | `src/consent-o-matic/` | Consent engine for known banner systems |
 | `src/consent-heuristics.js`, `src/consent-fallback.js` | Fallback for other consent banners |
 | `src/focus-fastpath.js` | Site-specific consent handling |
-| `src/youtube.js` | Removal of rendered YouTube ad blocks |
+| `src/youtube.js` | YouTube page-ad removal and automatic ad skipping |
 | `src/rules/` | Packaged filter lists |
 | `tests/` | Automated tests |
 | `scripts/` | Validation, build and packaging scripts |
