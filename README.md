@@ -10,6 +10,7 @@ ClearBlock removes ads, stops trackers, cuts down on pop-ups and widgets, and an
 
 - **Pages load cleaner and faster.** More than 200,000 filter rules stop ads, trackers and annoyances before they download, saving bandwidth, battery and time.
 - **You stop clicking cookie banners.** ClearBlock rejects optional cookies on thousands of sites automatically and never clicks "Accept".
+- **YouTube ads become a calm break.** Ads are skipped the moment YouTube allows it. Until then they're muted under a countdown, and if you switch tabs your video waits for you, so you never miss a second.
 - **Your browsing stays yours.** ClearBlock has no account, no telemetry and no server. Your settings and counters never leave your browser.
 - **It's light on your computer.** Filtering runs inside Chrome's own built-in blocking engine (Manifest V3), so ClearBlock doesn't read or slow down your traffic, and it keeps working even while its background script is idle.
 - **You stay in control.** One switch pauses everything. One click allows a site you want to support. You can add your own domains to block.
@@ -42,31 +43,42 @@ ClearBlock answers consent banners in three steps:
 
 The fallback rests while protection is paused and on sites you've allowed.
 
-### 3. Cleaner YouTube
+### 3. Calmer YouTube
 
 - **Page ads removed.** Feed ads, promoted videos, search ads, banner promotions and the ad panel beside the video are removed from the page.
-- **Video ads skipped for you.** When YouTube makes an ad skippable, ClearBlock presses YouTube's own **Skip** button immediately, for every ad in a break. The Skip button and the ad countdown stay visible, so you can also skip yourself.
-- **Overlay banners hidden.** Text and banner ads that YouTube lays over the video are hidden.
+- **Ads skipped for you.** As soon as YouTube makes an ad skippable, ClearBlock presses YouTube's own **Skip** button, for every ad in a break.
+- **Calm ad breaks.** Until an ad can be skipped, or for ads that can't be skipped at all, ClearBlock:
+  - mutes the ad and restores your sound afterwards;
+  - covers it with a calm screen: *"Ad break · muted. Your video continues in 0:12"*;
+  - shows the countdown in the tab title, so you can see it from other tabs;
+  - **holds your video for you**: if you switch to another tab during the ad, your video waits, paused, when the ad ends, and starts again the moment you come back. The tab title changes to *"▶ Ready"* so you know.
 
-ClearBlock doesn't modify the YouTube player, fast-forward ads, download videos or unlock paid features. Ads that YouTube makes unskippable still play to the end.
+  If YouTube was already playing in the background, for example music, it keeps playing after the ad, so nothing is interrupted.
+- **Overlay banners hidden.** Text and banner ads laid over the video are hidden.
 
-### 4. Per-site control
+The ad itself always plays in full, so ClearBlock doesn't fast-forward ads, modify the YouTube player or unlock paid features.
+
+### 4. Fewer broken video players on other sites
+
+Many websites load ad and tracking scripts their pages depend on, especially video players that wait for a pre-roll ad. For those, ClearBlock swaps the script for a tiny harmless stand-in, so the player thinks the ad is done and starts your video, and the page keeps working. The 30 stand-ins weigh 49 KB in total. Websites see them under a random address that changes, so they can't use them to detect ClearBlock.
+
+### 5. Per-site control
 
 - **Allow this site** turns ClearBlock off on one website, for example to support a site you like or to fix a page that doesn't work. It covers the site's subdomains too.
 - **Custom blocklist** blocks every request to a domain you choose, and its subdomains, on every website.
 - Your choices always take priority over the built-in lists. Pausing ClearBlock or allowing a site lets everything through there, and a domain you blocked stays blocked everywhere else, even if a list would let it through.
 
-### 5. Live counter and badge
+### 6. Live counter and badge
 
 - The toolbar icon shows how many requests were blocked on the page you're viewing.
 - The popup and settings page show the total blocked on this device since you installed ClearBlock or last reset the counter.
 - Only real blocks are counted. Exceptions that let a request through are not.
 
-### 6. Works next to another ad blocker
+### 7. Works next to another ad blocker
 
 Chrome shares one pool of about 300,000 filter rules among all installed extensions. If another blocker already uses most of that pool, ClearBlock still switches on, using the lists that fit, in this order: **Advertising, Annoyances, Tracking**. The popup and settings page tell you which list is off and why. When room frees up, the list comes back on its own the next time you open the popup.
 
-### 7. Light and dark mode
+### 8. Light and dark mode
 
 The popup and settings page follow your system's light or dark theme and can be used with the keyboard alone.
 
@@ -111,7 +123,7 @@ Click the ClearBlock icon in the toolbar.
 | **Allow this site / Resume protection here** | Adds the current site to your allowlist, or takes it off, and reloads the page. |
 | **⚙ (gear icon)** | Opens the full settings page. |
 
-If a filter list couldn't be switched on (see [Works next to another ad blocker](#6-works-next-to-another-ad-blocker)), a yellow notice above the site card says which one and why.
+If a filter list couldn't be switched on (see [Works next to another ad blocker](#7-works-next-to-another-ad-blocker)), a yellow notice above the site card says which one and why.
 
 ### The settings page
 
@@ -133,6 +145,7 @@ Open it with the **⚙** in the popup, or right-click the ClearBlock icon and ch
 | **Advertising** | On | Blocks ad networks and ad scripts. |
 | **Tracking** | On | Blocks analytics and tracking endpoints. |
 | **Annoyances** | On | Blocks cookie notices, push prompts, app banners and social widgets. |
+| **Calm YouTube ad breaks** | On | Mutes and covers YouTube ads until they can be skipped, and holds your video while you're in another tab. Needs **Advertising** on. |
 | **Toolbar badge** | On | Shows the number blocked on the current page on the ClearBlock icon. |
 
 #### Allowed sites
@@ -156,6 +169,8 @@ Type a domain, such as `ads.example.com`, and click **Add**. Every request to th
 | Block a site everywhere | Settings → **Custom blocklist** → type the domain → **Add**. |
 | Keep cookie notices but block ads | Settings → turn off **Annoyances**. |
 | Hide the number on the icon | Settings → turn off **Toolbar badge**. |
+| See YouTube ads normally | Settings → turn off **Calm YouTube ad breaks**. |
+| Do something else during a YouTube ad | Just switch tabs. Your video waits for you, and the tab title shows *"▶ Ready"* when it's your turn. |
 | Back up my settings | Settings → **Export settings**. |
 
 ---
@@ -200,9 +215,8 @@ Read the full [privacy policy](PRIVACY.md).
 
 ## Known limitations
 
-- **YouTube video ads.** YouTube serves many video ads from the same servers as the videos themselves, so they can't be blocked without breaking playback. ClearBlock skips them as soon as YouTube allows; ads YouTube marks as unskippable still play.
+- **YouTube video ads.** YouTube serves many video ads from the same servers as the videos themselves, so they can't be blocked without breaking playback. ClearBlock skips them as soon as YouTube allows and makes the rest a calm, muted break; ads YouTube marks as unskippable still play in full.
 - **Hidden consent walls.** When a banner offers no way to refuse and ClearBlock hides it, some sites keep parts of the page unavailable until you make a choice yourself.
-- **Script stand-ins.** About 1,000 rules are meant to replace an ad script with a harmless stand-in. These stand-ins aren't packaged yet, so those scripts are blocked outright instead, which can affect a few video players or pages that expect the script to exist. Allowing the site fixes it.
 
 ---
 
@@ -233,7 +247,8 @@ To try your changes, run `npm run build` and load the `dist/` folder with **Load
 | `src/consent-o-matic/` | Consent engine for known banner systems |
 | `src/consent-heuristics.js`, `src/consent-fallback.js` | Fallback for other consent banners |
 | `src/focus-fastpath.js` | Site-specific consent handling |
-| `src/youtube.js` | YouTube page-ad removal and automatic ad skipping |
+| `src/youtube.js` | YouTube page-ad removal, automatic skipping and calm ad breaks |
+| `src/web-accessible-resources/` | Stand-in scripts and media used by redirect rules |
 | `src/rules/` | Packaged filter lists |
 | `tests/` | Automated tests |
 | `scripts/` | Validation, build and packaging scripts |

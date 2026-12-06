@@ -4,6 +4,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   blockTrackers: true,
   blockAnnoyances: true,
   showBadge: true,
+  youtubeAdBreak: true,
   youtubeCompatibility: false,
 });
 

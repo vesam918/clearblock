@@ -1,6 +1,6 @@
 export default [
   {
-    ignores: ["dist/**", "release/**", "legacy-adblock-6.49.0/**", "node_modules/**", "src/consent-o-matic/**"],
+    ignores: ["dist/**", "release/**", "legacy-adblock-6.49.0/**", "node_modules/**", "src/consent-o-matic/**", "src/web-accessible-resources/**"],
   },
   {
     files: ["src/**/*.js", "src/**/*.mjs", "scripts/**/*.mjs", "tests/**/*.js", "tests/**/*.mjs"],

@@ -6,6 +6,11 @@ This project includes generated Declarative Net Request filter rules from
 GPL-3.0-only. The source package and filter metadata are available at:
 https://www.npmjs.com/package/@adguard/dnr-rulesets
 
+This project includes redirect stand-in resources built from AdGuard
+Scriptlets, Copyright Adguard Software Ltd., licensed under GPL-3.0. Source:
+https://github.com/AdguardTeam/Scriptlets (see
+src/web-accessible-resources/README.md for the exact commit).
+
 This project bundles components derived from Consent-O-Matic,
 Copyright (c) 2019-2022 Janus Bager Kristensen and Rolf Bagge,
 Centre for Advanced Visualization and Interaction, Aarhus University, licensed

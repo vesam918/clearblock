@@ -16,3 +16,16 @@ for (const resource of manifest.declarative_net_request.rule_resources) {
     }
   });
 }
+
+test("every redirect stand-in used by the rules is packaged and web-accessible", async () => {
+  const { access } = await import("node:fs/promises");
+  const exposed = manifest.web_accessible_resources?.flatMap(({ resources }) => resources) || [];
+  assert.ok(exposed.includes("web-accessible-resources/redirects/*"));
+  const paths = new Set();
+  for (const resource of manifest.declarative_net_request.rule_resources) {
+    const rules = JSON.parse(await readFile(new URL(`../src/${resource.path}`, import.meta.url), "utf8"));
+    for (const rule of rules) if (rule.action.redirect?.extensionPath) paths.add(rule.action.redirect.extensionPath);
+  }
+  assert.ok(paths.size > 0);
+  for (const path of paths) await access(new URL(`../src${path}`, import.meta.url));
+});

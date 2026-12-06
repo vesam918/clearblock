@@ -33,6 +33,7 @@ const SKIP_SELECTORS = [
 
 let protectionEnabled = true;
 let advertisingEnabled = true;
+let adBreakEnabled = true;
 let skipTimer;
 let overlayStyle;
 
@@ -65,11 +66,120 @@ function skipIfPossible() {
   }
 }
 
+// --- Calm ad break ---------------------------------------------------------
+// While YouTube plays an ad, ClearBlock mutes it and lays a calm screen over
+// it. The ad itself keeps playing untouched. If you switch tabs, your video
+// waits paused when the ad ends, and starts again when you come back.
+const AD_BREAK_CSS = `
+  .clearblock-adbreak { position: absolute; inset: 0; z-index: 30; pointer-events: none;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background: rgba(12, 12, 20, .92); color: #fff; font: 500 16px/1.5 Roboto, Arial, sans-serif; }
+  .clearblock-adbreak strong { display: block; font-size: 22px; margin-bottom: 6px; }
+  .clearblock-adbreak small { display: block; opacity: .7; margin-top: 10px; font-size: 13px; }
+`;
+const adBreak = { inAd: false, savedMuted: false, held: false, visibleAtStart: true, cover: null, player: null, video: null, title: "" };
+let playerObserver;
+
+const formatTime = (seconds) => {
+  const s = Math.max(0, Math.ceil(seconds || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+function baseTitle() {
+  return document.title.replace(/^(?:🔇 Ad · \d+:\d{2} · |▶ Ready · )/, "");
+}
+
+function showCover(player) {
+  if (adBreak.cover?.isConnected) return;
+  adBreak.cover = document.createElement("div");
+  adBreak.cover.className = "clearblock-adbreak";
+  adBreak.cover.setAttribute("role", "status");
+  player.append(adBreak.cover);
+}
+
+function updateAdBreak() {
+  const { video, cover } = adBreak;
+  if (!video) return;
+  video.muted = true; // the next ad in a break can reset it
+  const remaining = formatTime(video.duration - video.currentTime);
+  if (cover) {
+    cover.innerHTML = "";
+    const title = document.createElement("strong");
+    title.textContent = "Ad break · muted";
+    const line = document.createTextNode(`Your video continues in ${remaining}`);
+    const hint = document.createElement("small");
+    hint.textContent = "Feel free to switch tabs: your video will wait for you.";
+    cover.append(title, line, hint);
+  }
+  document.title = `🔇 Ad · ${remaining} · ${baseTitle()}`;
+}
+
+function startAdBreak(player, video) {
+  adBreak.inAd = true;
+  adBreak.player = player;
+  adBreak.video = video;
+  adBreak.savedMuted = video.muted;
+  adBreak.held = false;
+  adBreak.visibleAtStart = !document.hidden;
+  showCover(player);
+  updateAdBreak();
+}
+
+function endAdBreak() {
+  const { video } = adBreak;
+  adBreak.inAd = false;
+  adBreak.cover?.remove();
+  adBreak.cover = null;
+  if (video) video.muted = adBreak.savedMuted;
+  // Hold the video only if you left the tab during the ad. A tab that was
+  // already in the background (music, podcasts) keeps playing.
+  if (document.hidden && adBreak.visibleAtStart && video) {
+    video.pause();
+    adBreak.held = true;
+    document.title = `▶ Ready · ${baseTitle()}`;
+  } else {
+    document.title = baseTitle();
+  }
+}
+
+function checkAdBreak() {
+  const player = document.querySelector(".html5-video-player");
+  const video = player?.querySelector("video");
+  if (player && player !== adBreak.player) watchPlayer(player);
+  const adShowing = Boolean(player?.classList.contains("ad-showing"));
+  if (!active() || !adBreakEnabled) {
+    if (adBreak.inAd) endAdBreak();
+    return;
+  }
+  if (adShowing && video && !adBreak.inAd) startAdBreak(player, video);
+  else if (adShowing && adBreak.inAd) updateAdBreak();
+  else if (!adShowing && adBreak.inAd) endAdBreak();
+}
+
+// Reacts the moment YouTube switches between ad and video, even in a
+// background tab where timers are slowed down.
+function watchPlayer(player) {
+  playerObserver?.disconnect();
+  adBreak.player = player;
+  playerObserver = new MutationObserver(() => {
+    checkAdBreak();
+    skipIfPossible();
+  });
+  playerObserver.observe(player, { attributes: true, attributeFilter: ["class"] });
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !adBreak.held) return;
+  adBreak.held = false;
+  document.title = baseTitle();
+  void adBreak.video?.play().catch(() => {});
+});
+
 function setOverlayHidden(hidden) {
   if (hidden && !overlayStyle) {
     overlayStyle = document.createElement("style");
     overlayStyle.dataset.clearblock = "youtube";
-    overlayStyle.textContent = PLAYER_OVERLAY_CSS;
+    overlayStyle.textContent = PLAYER_OVERLAY_CSS + AD_BREAK_CSS;
     (document.head || document.documentElement).append(overlayStyle);
   } else if (!hidden && overlayStyle) {
     overlayStyle.remove();
@@ -92,11 +202,17 @@ function start() {
   setOverlayHidden(true);
   observer.observe(document.documentElement, { childList: true, subtree: true });
   // A cheap check: it only looks for a player that is showing an ad.
-  skipTimer ??= setInterval(skipIfPossible, 250);
+  skipTimer ??= setInterval(() => {
+    skipIfPossible();
+    checkAdBreak();
+  }, 250);
 }
 
 function stop() {
   observer.disconnect();
+  playerObserver?.disconnect();
+  adBreak.player = null;
+  if (adBreak.inAd) endAdBreak();
   setOverlayHidden(false);
   clearInterval(skipTimer);
   skipTimer = undefined;
@@ -105,6 +221,7 @@ function stop() {
 function applySettings(settings = {}) {
   protectionEnabled = settings.enabled !== false;
   advertisingEnabled = settings.blockAds !== false;
+  adBreakEnabled = settings.youtubeAdBreak !== false;
   if (active()) start();
   else stop();
 }
