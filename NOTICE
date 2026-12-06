@@ -6,6 +6,12 @@ This project includes generated Declarative Net Request filter rules from
 GPL-3.0-only. The source package and filter metadata are available at:
 https://www.npmjs.com/package/@adguard/dnr-rulesets
 
+This project bundles components derived from Consent-O-Matic,
+Copyright (c) 2019-2022 Janus Bager Kristensen and Rolf Bagge,
+Centre for Advanced Visualization and Interaction, Aarhus University, licensed
+under the MIT License. The license text is in
+src/consent-o-matic/LICENSE. Source: https://github.com/cavi-au/Consent-O-Matic
+
 The archived predecessor snapshot in legacy-adblock-6.49.0 is derived from
 AdBlock by Adblock, Inc. and remains subject to GNU GPL version 3 and the
 third-party notices included in that directory. It is preserved for audit and

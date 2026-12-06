@@ -33,7 +33,7 @@ test("sanitizeSettings merges safe booleans with defaults", () => {
 test("buildAllowRule creates a main-frame allow rule for a domain", () => {
   assert.deepEqual(buildAllowRule("example.com", 1_000_001), {
     id: 1_000_001,
-    priority: 1000,
+    priority: 20_000_000,
     action: { type: "allowAllRequests" },
     condition: {
       requestDomains: ["example.com"],
@@ -52,7 +52,7 @@ test("buildCustomBlockRule blocks the domain and its subdomains", () => {
 test("buildPauseRule bypasses filtering globally", () => {
   assert.deepEqual(buildPauseRule(3_000_001), {
     id: 3_000_001,
-    priority: 10_000,
+    priority: 30_000_000,
     action: { type: "allowAllRequests" },
     condition: { urlFilter: "http", resourceTypes: ["main_frame"] },
   });

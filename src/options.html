@@ -20,6 +20,7 @@
       <button id="export" class="ghost" type="button">Export settings</button>
     </aside>
     <div class="panels">
+      <p id="warning" class="warning" role="alert" hidden></p>
       <section class="panel">
         <h1>Protection</h1>
         <p>Choose what ClearBlock filters. Changes apply immediately.</p>
@@ -43,7 +44,7 @@
           <ul id="blocklist" class="domain-list"></ul>
         </div>
       </section>
-      <section class="panel about"><h2>Private by design</h2><p>ClearBlock does not collect browsing history, transmit analytics, use remote code, or require an account. Filtering runs through Chrome's Manifest V3 Declarative Net Request API.</p><p>On YouTube, ClearBlock combines network filtering with removal of clearly identified rendered ad containers. It does not impersonate Premium, download videos, bypass access controls, or modify YouTube’s private player data.</p><p>ClearBlock is open source under GPL-3.0.</p></section>
+      <section class="panel about"><h2>Private by design</h2><p>ClearBlock does not collect browsing history, transmit analytics, execute remote code, or require an account. Network filtering runs through Chrome's Manifest V3 Declarative Net Request API.</p><p>Consent handling uses the bundled MIT-licensed Consent-O-Matic engine with all optional categories disabled by default. It attempts to reject non-essential consent; when a high-confidence consent wall offers no safe rejection control, ClearBlock hides the blocking overlay and restores scrolling. Consent-O-Matic rule definitions may be refreshed from its public GitHub repository and are treated as data, never executable code.</p><p>On YouTube, ClearBlock combines network filtering with removal of clearly identified rendered ad containers. It does not impersonate Premium, download videos, bypass access controls, or modify YouTube’s private player data.</p><p>ClearBlock is open source under GPL-3.0. Bundled Consent-O-Matic components retain their MIT license in <code>consent-o-matic/LICENSE</code>.</p></section>
     </div>
   </main>
   <p id="status" class="status floating" role="status" aria-live="polite"></p>

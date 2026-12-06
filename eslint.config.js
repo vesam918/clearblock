@@ -1,9 +1,9 @@
 export default [
   {
-    ignores: ["dist/**", "release/**", "legacy-adblock-6.49.0/**", "node_modules/**"],
+    ignores: ["dist/**", "release/**", "legacy-adblock-6.49.0/**", "node_modules/**", "src/consent-o-matic/**"],
   },
   {
-    files: ["src/**/*.js", "scripts/**/*.mjs", "tests/**/*.js"],
+    files: ["src/**/*.js", "src/**/*.mjs", "scripts/**/*.mjs", "tests/**/*.js", "tests/**/*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -24,7 +24,13 @@ export default [
         fetch: "readonly",
         process: "readonly",
         MutationObserver: "readonly",
-        Node: "readonly"
+        Node: "readonly",
+        Event: "readonly",
+        location: "readonly",
+        getComputedStyle: "readonly",
+        innerWidth: "readonly",
+        innerHeight: "readonly",
+        addEventListener: "readonly"
       },
     },
     rules: {

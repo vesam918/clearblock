@@ -1,6 +1,8 @@
+import { sendRuntimeMessage } from "./ui-message.mjs";
+
 export const api = {
   async send(message) {
-    const response = await chrome.runtime.sendMessage(message);
+    const response = await sendRuntimeMessage(chrome.runtime, message);
     if (response?.error) throw new Error(response.error);
     return response;
   },
@@ -21,12 +23,14 @@ export function escapeHtml(value) {
   return node.innerHTML;
 }
 
+let announceTimer;
 export function announce(message, isError = false) {
   const status = document.querySelector("#status");
   if (!status) return;
   status.textContent = message;
   status.classList.toggle("error", isError);
-  window.setTimeout(() => { status.textContent = ""; }, 2500);
+  window.clearTimeout(announceTimer);
+  announceTimer = window.setTimeout(() => { status.textContent = ""; }, isError ? 6000 : 2500);
 }
 
 export async function currentDomain() {
@@ -37,4 +41,17 @@ export async function currentDomain() {
   } catch {
     return null;
   }
+}
+
+const LIST_NAMES = { ads: "Advertising", trackers: "Tracking", annoyances: "Annoyances" };
+
+/** Explains filter lists Chrome could not turn on, or hides the notice. */
+export function renderRulesetWarning(state) {
+  const warning = document.querySelector("#warning");
+  if (!warning) return;
+  const skipped = state?.settings?.enabled ? state.rulesetStatus?.skipped || [] : [];
+  warning.hidden = skipped.length === 0;
+  if (skipped.length === 0) return;
+  const names = skipped.map((id) => LIST_NAMES[id] || id).join(" and ");
+  warning.textContent = `${names} filtering is off: Chrome's shared filter limit is used up by another extension (probably another ad blocker). Disable that extension, then reopen this window to turn it back on.`;
 }

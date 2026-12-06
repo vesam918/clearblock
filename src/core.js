@@ -7,6 +7,14 @@ export const DEFAULT_SETTINGS = Object.freeze({
   youtubeCompatibility: false,
 });
 
+// The bundled lists use priorities up to ~1.1 million for their "important"
+// rules. User choices must outrank all of them: pause > allowlist > custom block.
+export const PRIORITIES = Object.freeze({
+  pause: 30_000_000,
+  allow: 20_000_000,
+  customBlock: 10_000_000,
+});
+
 const DOMAIN_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 
 export function normalizeDomain(value) {
@@ -44,7 +52,7 @@ export function nextRuleId(rules, minimum, maximum) {
 export function buildAllowRule(domain, id) {
   return {
     id,
-    priority: 1000,
+    priority: PRIORITIES.allow,
     action: { type: "allowAllRequests" },
     condition: {
       requestDomains: [domain],
@@ -56,7 +64,7 @@ export function buildAllowRule(domain, id) {
 export function buildCustomBlockRule(domain, id) {
   return {
     id,
-    priority: 10,
+    priority: PRIORITIES.customBlock,
     action: { type: "block" },
     condition: {
       requestDomains: [domain],
@@ -81,10 +89,44 @@ export function buildCustomBlockRule(domain, id) {
 export function buildPauseRule(id) {
   return {
     id,
-    priority: 10_000,
+    priority: PRIORITIES.pause,
     action: { type: "allowAllRequests" },
     condition: { urlFilter: "http", resourceTypes: ["main_frame"] },
   };
+}
+
+/**
+ * Chrome shares one pool of static filtering rules between all installed
+ * extensions. When another blocker already uses most of it, enabling every
+ * ClearBlock list at once fails. This picks the wanted lists that still fit,
+ * in priority order, so protection stays on with as many lists as possible.
+ *
+ * @param {string[]} wanted rulesets the user turned on, in priority order
+ * @param {string[]} currentlyEnabled rulesets Chrome reports as enabled now
+ * @param {number} available Chrome's getAvailableStaticRuleCount()
+ * @param {Record<string, number>} counts rule count per ruleset
+ */
+export function planRulesets(wanted, currentlyEnabled, available, counts) {
+  let budget = Math.max(0, Number(available) || 0);
+  for (const id of currentlyEnabled) budget += counts[id] || 0;
+  const enable = [];
+  const skipped = [];
+  for (const id of wanted) {
+    const size = counts[id] || 0;
+    if (size <= budget) {
+      enable.push(id);
+      budget -= size;
+    } else {
+      skipped.push(id);
+    }
+  }
+  return { enable, skipped };
+}
+
+export function isSiteAllowed(hostname, allowlist) {
+  if (typeof hostname !== "string" || !Array.isArray(allowlist)) return false;
+  const host = hostname.toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
+  return allowlist.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
 export function getYoutubeAdAction(settings) {

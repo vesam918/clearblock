@@ -23,9 +23,16 @@ test("all packaged rulesets start enabled", () => {
 });
 
 test("YouTube cleanup runs only on YouTube pages", () => {
-  assert.deepEqual(manifest.content_scripts, [{
+  const youtube = manifest.content_scripts.filter(({ js }) => js.includes("youtube.js"));
+  assert.deepEqual(youtube, [{
     matches: ["https://www.youtube.com/*", "https://m.youtube.com/*"],
     js: ["youtube.js"],
     run_at: "document_start",
   }]);
+});
+
+test("consent handling runs on all sites, engine before fallback", () => {
+  const consent = manifest.content_scripts.find(({ js }) => js.includes("consent-fallback.js"));
+  assert.deepEqual(consent.matches, ["<all_urls>"]);
+  assert.deepEqual(consent.js, ["consent-o-matic/content.js", "consent-heuristics.js", "consent-fallback.js"]);
 });

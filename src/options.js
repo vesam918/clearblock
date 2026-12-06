@@ -1,4 +1,4 @@
-import { api, announce, escapeHtml } from "./ui.js";
+import { api, announce, escapeHtml, renderRulesetWarning } from "./ui.js";
 
 let state;
 const form = document.querySelector("#settings-form");
@@ -15,6 +15,7 @@ function renderList(kind, values) {
 }
 
 function render() {
+  renderRulesetWarning(state);
   Object.entries(state.settings).forEach(([key, value]) => {
     const input = form.elements.namedItem(key);
     if (input) input.checked = value;
@@ -28,7 +29,7 @@ form.addEventListener("change", async () => {
   const settings = Object.fromEntries([...form.querySelectorAll("input[type=checkbox]")].map((input) => [input.name, input.checked]));
   try {
     const response = await api.settings(settings);
-    state.settings = response.settings;
+    state = { ...state, ...response };
     render();
     announce("Settings saved");
   } catch (error) {
@@ -69,10 +70,14 @@ document.addEventListener("click", async (event) => {
 });
 
 document.querySelector("#reset-stats").addEventListener("click", async () => {
-  const response = await api.send({ type: "RESET_STATS" });
-  state.stats = response.stats;
-  render();
-  announce("Counter reset");
+  try {
+    const response = await api.send({ type: "RESET_STATS" });
+    state.stats = response.stats;
+    render();
+    announce("Counter reset");
+  } catch (error) {
+    announce(error.message, true);
+  }
 });
 
 document.querySelector("#export").addEventListener("click", () => {

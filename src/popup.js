@@ -1,4 +1,4 @@
-import { api, announce, currentDomain } from "./ui.js";
+import { api, announce, currentDomain, renderRulesetWarning } from "./ui.js";
 
 const toggle = document.querySelector("#enabled");
 const siteButton = document.querySelector("#site-toggle");
@@ -7,6 +7,7 @@ let state;
 let domain;
 
 function render() {
+  renderRulesetWarning(state);
   toggle.checked = state.settings.enabled;
   document.body.classList.toggle("disabled", !state.settings.enabled);
   document.querySelector("#total").textContent = state.stats.total.toLocaleString();
@@ -28,8 +29,9 @@ async function start() {
 
 toggle.addEventListener("change", async () => {
   try {
+    if (!state) state = await api.state();
     const response = await api.settings({ ...state.settings, enabled: toggle.checked });
-    state.settings = response.settings;
+    state = { ...state, ...response };
     render();
     announce(toggle.checked ? "Protection enabled" : "Protection paused");
   } catch (error) {
@@ -53,4 +55,9 @@ siteButton.addEventListener("click", async () => {
 });
 
 settingsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());
-start().catch((error) => announce(error.message, true));
+start().catch((error) => {
+  toggle.checked = false;
+  document.querySelector("#mode").textContent = "ClearBlock is not responding";
+  document.querySelector("#mode-detail").textContent = "Reload the extension from chrome://extensions.";
+  announce(error.message, true);
+});
